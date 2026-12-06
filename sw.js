@@ -6,7 +6,7 @@
    - Fonts from Google: the saved copy first, refreshed in the background.
    Bump VERSION to clear old saved copies.
    ===================================================================== */
-var VERSION = 'mobilepiano-v1'; // own prefix: other apps on raghuramprabhu.github.io share this cache storage
+var VERSION = 'mobilepiano-v2'; // own prefix: other apps on raghuramprabhu.github.io share this cache storage
 var CORE = [
   './', './index.html', './mobile.css', './mobile.js', './manifest.webmanifest',
   './engine.js', './piano.js', './piano.css',

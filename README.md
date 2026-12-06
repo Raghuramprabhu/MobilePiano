@@ -13,7 +13,7 @@ A piano and harmonium for your phone, tuned on an iPhone 16e. It runs in the bro
 - **Sounds**: grand piano, e-piano, organ, strings, music box, a 2-reed harmonium, and a **3-reed harmonium** with stops: Bass (octave below), Male, Male 2 (tuned slightly sharp), Female (octave above) and Tremolo.
 - **Record video with sound** of exactly what's on the stage. Share → Save Video puts a take in Photos.
 - Sa Re Ga or C D E labels, sustain, reverb, chord names, live frequency readout, and Bluetooth typing-keyboard support.
-- On iPhone, sound plays even with the silent switch on, and the screen stays awake while you play.
+- **Plays along with YouTube or music** running in the background. On iPhone the silent switch then mutes the piano; turn off ⚙︎ → Sound → *Play along with YouTube / music* to play on silent instead (this pauses other apps). The screen stays awake while you play.
 
 ## Add to Home Screen (iPhone)
 

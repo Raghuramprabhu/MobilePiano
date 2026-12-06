@@ -91,6 +91,7 @@
   settings.instrument = store.get('instrument', 'piano');
   settings.volume = parseFloat(store.get('volume', '0.8'));
   settings.reverb = store.get('reverb', '1') === '1';
+  settings.mix = store.get('mix', '1') === '1';
   try { var savedReeds = JSON.parse(store.get('reeds', 'null')); if (savedReeds) for (var rk in savedReeds) settings.reeds[rk] = !!savedReeds[rk]; } catch (x) { }
   var INSTR = PS.INSTR;
   function initAudio() {
@@ -734,6 +735,11 @@
   });
   sel.labels.addEventListener('change', function () { view.labels = this.value; store.set('labels', this.value); this.blur(); buildLayers(); });
   sel.volume.addEventListener('input', function () { settings.volume = parseFloat(this.value); store.set('volume', this.value); if (master) master.gain.setTargetAtTime(settings.volume, ac.currentTime, 0.02); });
+  var mixBox = $('#mixOthers'); // phone page only
+  if (mixBox) {
+    mixBox.checked = settings.mix;
+    mixBox.addEventListener('change', function () { store.set('mix', this.checked ? '1' : '0'); PS.setMix(this.checked); });
+  }
   sel.reverb.addEventListener('change', function () { settings.reverb = this.checked; store.set('reverb', this.checked ? '1' : '0'); if (wet) wet.gain.setTargetAtTime(this.checked ? 0.28 : 0, ac.currentTime, 0.05); });
   var guardBox = $('#blackGuard'); // only on pages that offer it
   if (guardBox) {

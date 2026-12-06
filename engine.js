@@ -7,13 +7,15 @@
      voiceHz(instr, hz, vel)      -> same, for an exact frequency (tuning demos)
      note(midi, dur, opts)        -> play one note for dur seconds
      seq(steps, opts)             -> play [[midi or [chord], beats], …] ; returns {stop()}
-     freq(midi), now()
+     freq(midi), now(), setVolume(v), setReverb(on), setMix(on)
    }
    ===================================================================== */
 (function () {
   'use strict';
   var ac = null, master, comp, out, wet, recDest, noiseBuf, waves = {};
   var settings = { instrument: 'piano', volume: 0.8, reverb: true,
+    // mix = true: play alongside YouTube / music apps. false: take over the audio like a music app (works on silent, but pauses other apps).
+    mix: true,
     // stops of the 3-reed harmonium: bass = octave below, male = at pitch, male2 = at pitch tuned a little sharp, female = octave above
     reeds: { bass: true, male: true, male2: false, female: true, tremolo: false } };
 
@@ -31,12 +33,18 @@
     return ac.createPeriodicWave(real, imag);
   }
 
+  // iPhone (iOS 17+) audio session.
+  //   'ambient'  = mix with other apps: YouTube keeps playing, but the ring/silent switch mutes the piano.
+  //   'playback' = act like a music app: plays on silent, but iOS pauses whatever else was playing.
+  function applyMix() {
+    try { if (navigator.audioSession) navigator.audioSession.type = settings.mix ? 'ambient' : 'playback'; } catch (e) { }
+  }
+
   function init() {
     if (ac) { if (ac.state !== 'running') ac.resume(); return; }
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
-    // iPhone: treat this page like a music app, so sound still plays when the ring/silent switch is on silent (iOS 17+).
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { }
+    applyMix();
     try { ac = new AC({ latencyHint: 0 }); } catch (e) { ac = new AC({ latencyHint: 'interactive' }); } // 0 = smallest buffer the device allows
     master = ac.createGain(); master.gain.value = settings.volume;
     // Soft limiter (tanh curve). Unlike a DynamicsCompressor it has no look-ahead, so it adds zero delay.
@@ -291,7 +299,8 @@
     settings: settings, INSTR: INSTR, voice: voice, voiceHz: voiceHz, note: note, seq: seq, freq: freq,
     now: function () { return ac ? ac.currentTime : 0; },
     setVolume: function (v) { settings.volume = v; if (master) master.gain.setTargetAtTime(v, ac.currentTime, 0.02); },
-    setReverb: function (on) { settings.reverb = on; if (wet) wet.gain.setTargetAtTime(on ? 0.28 : 0, ac.currentTime, 0.05); }
+    setReverb: function (on) { settings.reverb = on; if (wet) wet.gain.setTargetAtTime(on ? 0.28 : 0, ac.currentTime, 0.05); },
+    setMix: function (on) { settings.mix = on; applyMix(); if (ac && ac.state !== 'running') ac.resume(); }
   };
   window.PS = PS;
 })();
